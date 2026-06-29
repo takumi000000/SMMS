@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SNS Marketing System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..0"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="ms brand-mark">hub</span>
+        <h1>SNS Marketing</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="conn-status" id="connStatus"></div>
+        <button class="theme-toggle" id="themeToggle" aria-label="テーマ切り替え" title="ライト/ダーク切り替え">
+          <span class="ms icon-sun">light_mode</span>
+          <span class="ms icon-moon">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="compose"><span class="ms">edit_square</span><span>投稿作成</span></button>
+      <button class="tab" data-tab="posts"><span class="ms">view_list</span><span>投稿一覧</span></button>
+      <button class="tab" data-tab="calendar"><span class="ms">calendar_month</span><span>カレンダー</span></button>
+      <button class="tab" data-tab="analytics"><span class="ms">bar_chart</span><span>分析</span></button>
+      <button class="tab" data-tab="trends"><span class="ms">query_stats</span><span>傾向分析</span></button>
+      <button class="tab" data-tab="autoreply"><span class="ms">forum</span><span>自動返信</span></button>
+      <button class="tab" data-tab="accounts"><span class="ms">link</span><span>連携</span></button>
+    </nav>
+
+    <main>
+      <!-- 投稿作成 -->
+      <section class="panel active" id="tab-compose">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head"><span class="ms">auto_awesome</span><h2>AI原稿生成</h2></div>
+
+            <div class="provider-box">
+              <label>AIプロバイダ</label>
+              <div class="segmented" id="aiProviderSel">
+                <button class="seg" data-provider="anthropic"><span class="ms">cloud</span>Claude API</button>
+                <button class="seg" data-provider="codex"><span class="ms">terminal</span>codex app-server</button>
+              </div>
+              <p class="provider-status" id="aiProviderStatus"></p>
+            </div>
+
+            <label>テーマ・指示</label>
+            <textarea id="genTheme" rows="3" placeholder="例: 新発売のオーガニックコーヒーを告知したい"></textarea>
+            <label>トーン（任意）</label>
+            <input id="genTone" placeholder="例: フレンドリーで親しみやすい" />
+            <label>配信先</label>
+            <div class="checks" id="genPlatforms">
+              <label class="chk"><input type="checkbox" value="threads" checked /><span>Threads</span></label>
+              <label class="chk"><input type="checkbox" value="instagram" /><span>Instagram</span></label>
+              <label class="chk"><input type="checkbox" value="x" checked /><span>X</span></label>
+            </div>
+            <button class="btn primary block" id="genBtn"><span class="ms">auto_awesome</span>AIで原稿生成</button>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="ms">draft</span><h2>投稿内容</h2></div>
+            <label>本文</label>
+            <textarea id="postText" rows="6" placeholder="本文を入力、またはAI生成"></textarea>
+            <div class="grid2">
+              <div>
+                <label>トピックタグ（Threads・1個）</label>
+                <input id="postTopicTag" placeholder="例: コーヒー" />
+              </div>
+              <div>
+                <label>ハッシュタグ（IG/X・カンマ区切り）</label>
+                <input id="postTags" placeholder="例: coffee, organic" />
+              </div>
+            </div>
+            <label>メディアURL（任意・カンマ区切り、公開URL）</label>
+            <input id="postMedia" placeholder="https://.../image.jpg" />
+            <label>予約日時（空欄なら下書き保存）</label>
+            <input id="postSchedule" type="datetime-local" />
+            <label>投稿モード</label>
+            <div class="segmented" id="postModeSel">
+              <button class="seg active" data-mode="auto"><span class="ms">rocket_launch</span>自動投稿</button>
+              <button class="seg" data-mode="draft"><span class="ms">edit_note</span>下書き</button>
+            </div>
+            <p class="hint" id="modeHint">予約時刻に自動公開します。</p>
+            <div class="charcounts" id="charCounts"></div>
+            <div class="actions">
+              <button class="btn" id="validateBtn"><span class="ms">fact_check</span>検証</button>
+              <button class="btn" id="saveBtn"><span class="ms">bookmark_add</span>予約/保存</button>
+              <button class="btn primary" id="publishNowBtn"><span class="ms">send</span>即時投稿</button>
+            </div>
+            <div class="result" id="composeResult"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 投稿一覧 -->
+      <section class="panel" id="tab-posts">
+        <div class="card">
+          <div class="row-between">
+            <div class="card-head"><span class="ms">view_list</span><h2>投稿一覧</h2></div>
+            <button class="btn" id="reloadPosts"><span class="ms">refresh</span>更新</button>
+          </div>
+          <div id="postsList"></div>
+        </div>
+      </section>
+
+      <!-- カレンダー -->
+      <section class="panel" id="tab-calendar">
+        <div class="card">
+          <div class="row-between">
+            <div class="cal-nav">
+              <button class="btn icon" id="calPrev"><span class="ms">chevron_left</span></button>
+              <h2 id="calTitle"></h2>
+              <button class="btn icon" id="calNext"><span class="ms">chevron_right</span></button>
+              <button class="btn" id="calToday">今日</button>
+            </div>
+            <div class="cal-legend">
+              <span><i class="dot scheduled"></i>予約</span>
+              <span><i class="dot published"></i>公開済</span>
+              <span><i class="dot failed"></i>失敗</span>
+            </div>
+          </div>
+          <div class="calendar" id="calendar"></div>
+          <div id="calDayDetail"></div>
+        </div>
+      </section>
+
+      <!-- 分析 -->
+      <section class="panel" id="tab-analytics">
+        <div class="card">
+          <div class="row-between">
+            <div class="card-head"><span class="ms">insights</span><h2>サマリー</h2></div>
+            <button class="btn primary" id="refreshInsights"><span class="ms">sync</span>最新取得</button>
+          </div>
+          <div class="kpi-row" id="kpiRow"></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head"><span class="ms">bar_chart</span><h2>プラットフォーム別エンゲージメント</h2></div>
+            <div id="barChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="ms">show_chart</span><h2>指標の推移</h2></div>
+            <div class="row-between">
+              <span class="hint">取得スナップショットごとの合計</span>
+              <select id="metricSelect" class="compact"></select>
+            </div>
+            <div id="lineChart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="ms">article</span><h2>投稿別インサイト</h2></div>
+          <div id="insightsList"></div>
+        </div>
+      </section>
+
+      <!-- 傾向分析 -->
+      <section class="panel" id="tab-trends">
+        <div class="card">
+          <div class="row-between">
+            <div class="card-head"><span class="ms">query_stats</span><h2>傾向分析</h2></div>
+            <div class="btn-group">
+              <button class="btn" id="reloadTrends"><span class="ms">refresh</span>集計更新</button>
+              <button class="btn primary" id="aiTrendBtn"><span class="ms">auto_awesome</span>AI傾向分析</button>
+            </div>
+          </div>
+          <p class="hint" id="trendSample"></p>
+          <div id="aiTrendResult"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head"><span class="ms">schedule</span><h2>時間帯別 初動インプレッション</h2></div>
+            <p class="hint">公開直後（初回取得時点）の表示数の平均。高い時間帯が狙い目です。</p>
+            <div id="hourChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="ms">date_range</span><h2>曜日別 初動インプレッション</h2></div>
+            <div id="dowChart"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="ms">edit_note</span><h2>文言の特徴別 リプ反応</h2></div>
+          <p class="hint">各特徴の「あり/なし」で平均リプ率を比較。リフトはリプ率の改善率です。</p>
+          <div id="featureTable"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head"><span class="ms">straighten</span><h2>文字数別 リプ反応</h2></div>
+            <div id="lengthChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="ms">trophy</span><h2>リプライ獲得トップ投稿</h2></div>
+            <div id="topReplyList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 自動返信 -->
+      <section class="panel" id="tab-autoreply">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head"><span class="ms">smart_toy</span><h2>自動返信設定</h2></div>
+            <label class="switch-row">
+              <span>自動返信を有効化</span>
+              <span class="switch"><input type="checkbox" id="autoReplyEnabled" /><span class="track"><span class="knob"></span></span></span>
+            </label>
+            <label>ペルソナ（中の人の口調・方針）</label>
+            <textarea id="replyPersona" rows="3" placeholder="例: 丁寧で親しみやすく、絵文字を適度に使う"></textarea>
+            <label>ナレッジ（FAQ・商品情報など）</label>
+            <textarea id="replyKnowledge" rows="4" placeholder="返信時に参照する情報"></textarea>
+            <button class="btn primary" id="saveSettings"><span class="ms">save</span>保存</button>
+            <p class="hint">Webhookエンドポイント: <code id="webhookUrl"></code> を Meta 管理画面に登録してください。</p>
+          </div>
+          <div class="card">
+            <div class="row-between">
+              <div class="card-head"><span class="ms">history</span><h2>返信ログ</h2></div>
+              <button class="btn" id="reloadReplyLog"><span class="ms">refresh</span>更新</button>
+            </div>
+            <div id="replyLogList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- アカウント連携 -->
+      <section class="panel" id="tab-accounts">
+        <div class="card gas-card">
+          <div class="row-between">
+            <div class="card-head"><span class="ms">workspace_premium</span><h2>GAS経由ログイン（トンネル不要・推奨）</h2></div>
+            <span class="badge" id="gasBadge">未設定</span>
+          </div>
+          <p class="hint">
+            Google Apps Script の公開HTTPS URLをOAuthコールバックに使うと、ngrok不要でThreadsログインできます。
+            詳しい手順は <a href="/guide" target="_blank">構築手順書</a> 参照。
+          </p>
+
+          <div class="step-block">
+            <div class="step-title"><span class="step-no">1</span>GASコードを生成してダウンロード</div>
+            <p class="hint">App ID/Secret を埋め込んだ <code>Code.gs</code> を作ります。これを使えば
+              GAS側の <b>Script Properties 設定は不要</b>、共有シークレットも自動生成・自動保存されます。</p>
+            <label>Threads App ID</label>
+            <input id="gasGenAppId" placeholder="例: 1234567890" />
+            <label>Threads App Secret（このファイル生成にのみ使用・ローカルには保存しません）</label>
+            <div class="inline-row">
+              <input id="gasGenSecret" type="password" placeholder="Threads App Secret" />
+              <button class="btn primary" id="gasGenBtn"><span class="ms">download</span>生成してDL</button>
+            </div>
+            <div id="gasGenResult"></div>
+          </div>
+
+          <div class="step-block">
+            <div class="step-title"><span class="step-no">2</span>デプロイ後のURLを保存</div>
+            <p class="hint">GASを「ウェブアプリ」としてデプロイし、表示された <code>/exec</code> URLをここに貼って保存。
+              （同じURLを Meta のコールバックにも登録）</p>
+            <label>GASデプロイURL（/exec）</label>
+            <div class="inline-row">
+              <input id="gasOauthUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+              <button class="btn" id="gasSaveBtn"><span class="ms">save</span>保存</button>
+            </div>
+            <div id="gasCallbackHint"></div>
+            <details class="advanced">
+              <summary>手動でGASを設定した場合（共有シークレットを手入力）</summary>
+              <label>共有シークレット（GASの SHARED_SECRET と同じ値）</label>
+              <input id="gasSecret" type="password" placeholder="自動生成を使う場合は空でOK" />
+            </details>
+          </div>
+
+          <div class="step-block">
+            <div class="step-title"><span class="step-no">3</span>ログイン</div>
+            <div class="actions">
+              <button class="btn primary" id="gasLoginBtn"><span class="ms">login</span>GASでThreadsログイン</button>
+            </div>
+            <div id="gasInfo"></div>
+          </div>
+        </div>
+
+        <div class="card tunnel-card">
+          <div class="row-between">
+            <div class="card-head"><span class="ms">cable</span><h2>ngrokトンネル（公開HTTPS URL）</h2></div>
+            <span class="badge" id="tunnelBadge">停止中</span>
+          </div>
+          <p class="hint">
+            ThreadsのOAuthはHTTPS必須です。ここでトンネルを起動すると公開HTTPS URLが割り当てられ、
+            OAuthコールバックに自動採用されます。authtokenは
+            <a href="https://dashboard.ngrok.com/get-started/your-authtoken" target="_blank">dashboard.ngrok.com</a>
+            で無料取得できます。
+          </p>
+          <label>ngrok authtoken</label>
+          <div class="inline-row">
+            <input id="ngrokToken" type="password" placeholder="2abc...（保存済みなら空でOK）" />
+            <button class="btn" id="ngrokSaveBtn"><span class="ms">save</span>保存</button>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="tunnelBtn"><span class="ms">play_arrow</span>トンネル起動</button>
+          </div>
+          <div id="tunnelInfo"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div class="card-head"><span class="ms">key</span><h2>OAuthセットアップ状況</h2></div>
+            <button class="btn" id="reloadSetup"><span class="ms">refresh</span>更新</button>
+          </div>
+          <div id="setupStatus"></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head"><span class="ms">hub</span><h2>連携済みアカウント</h2></div>
+            <div id="accountsList"></div>
+            <div class="oauth-buttons">
+              <a class="btn" href="/auth/threads/start"><span class="ms">login</span>Threads連携</a>
+              <a class="btn" href="/auth/instagram/start"><span class="ms">login</span>Instagram連携</a>
+              <a class="btn" href="/auth/x/start"><span class="ms">login</span>X連携</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="ms">vpn_key</span><h2>手動連携（テスターモード）</h2></div>
+            <p class="hint">Meta/X で取得した長期アクセストークンとユーザーIDを直接登録します。</p>
+            <label>プラットフォーム</label>
+            <select id="manPlatform">
+              <option value="threads">Threads</option>
+              <option value="instagram">Instagram</option>
+              <option value="x">X</option>
+            </select>
+            <label>ユーザー名（任意）</label>
+            <input id="manUsername" />
+            <label>プラットフォームユーザーID</label>
+            <input id="manUserId" placeholder="Threads user id / IG business id / X user id" />
+            <label>アクセストークン（長期）</label>
+            <input id="manToken" />
+            <button class="btn primary" id="manSave"><span class="ms">add_circle</span>登録</button>
+            <div class="result" id="manResult"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

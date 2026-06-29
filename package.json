@@ -1,0 +1,33 @@
+{
+  "name": "sns-marketing-system",
+  "version": "0.1.0",
+  "description": "Instagram / X / Threads を1つで完結させる自律型SNSマーケティング運用システム",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "db:init": "tsx src/db/init.ts",
+    "seed": "tsx scripts/seed.ts",
+    "codex": "codex app-server --listen ws://127.0.0.1:7888",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@ngrok/ngrok": "^1.7.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "marked": "^18.0.5",
+    "node-cron": "^3.0.3",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/node-cron": "^3.0.11",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

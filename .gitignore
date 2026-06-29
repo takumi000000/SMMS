@@ -1,0 +1,29 @@
+# ===== 依存・ビルド成果物 =====
+node_modules/
+dist/
+
+# ===== 機密情報（絶対に公開しない） =====
+.env
+.env.local
+.env.*.local
+# DB（アクセストークン・共有シークレット・ngrok authtoken等を含む）
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+
+# ===== ログ・一時ファイル =====
+*.log
+.DS_Store
+Thumbs.db
+
+# ===== ローカル開発ツール設定（公開不要） =====
+.claude/
+
+# ===== 研究用の元資料（大容量バイナリ・必要なら手動で追加） =====
+*.docx
+
+# ===== GASからダウンロードした生成コード（App Secret埋め込み・公開不可） =====
+# 注: テンプレート gas/Code.gs は機密が無いので追跡する。ルート直下に落ちた生成版のみ除外
+/Code.gs
