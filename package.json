@@ -4,7 +4,7 @@
   "description": "Instagram / X / Threads を1つで完結させる自律型SNSマーケティング運用システム",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.5.0"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",

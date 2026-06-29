@@ -32,16 +32,25 @@ npm run codex          # = codex app-server --listen ws://127.0.0.1:7888
 表示され、原稿生成・自動返信・AI傾向分析がcodex経由で実行されます。接続先は `.env` の
 `CODEX_APP_SERVER_URL` で変更可能です。
 
+## 動作要件
+
+- **Node.js 22.5 以上（推奨: 24 LTS 以降）** — 標準モジュール `node:sqlite` を使用するため。
+  ネイティブビルド（Python等）は不要で、`npm install` だけで動きます。
+- OS: Windows / macOS / Linux いずれも可
+- 利用（投稿）には各SNSのAPI設定が別途必要（[構築手順書](docs/SETUP-GUIDE.md) 参照）。
+  設定前でもアプリ自体は起動し、ダッシュボードは表示されます。
+
 ## セットアップ
 
 ```bash
-npm install          # 依存関係をインストール
-cp .env.example .env # 環境変数を設定（ANTHROPIC_API_KEY など）
+npm install          # 依存関係をインストール（ネイティブビルド不要）
+cp .env.example .env # 環境変数を設定（ANTHROPIC_API_KEY など）。未設定でも起動は可能
 npm run db:init      # DB初期化（任意。起動時にも自動作成）
 npm run dev          # 開発起動（http://localhost:3000）
 ```
 
 ブラウザで http://localhost:3000 を開くとダッシュボードが表示されます。
+（Windowsで `npm install` 時に Python を要求された場合は、Node を 22.5 以上に更新してください。`better-sqlite3` ではなく標準の `node:sqlite` を使うため本来ビルドツールは不要です）
 
 ## 連携方法
 
